@@ -1,6 +1,6 @@
 """
 Batería Oficial de Pruebas Automatizadas y Compuertas de Calidad (QA Suite) — Afinamiento ML
-Implementa el 100% de las pruebas T1 a T5 especificadas en `08_Plan_Ejecucion_y_Pruebas_Afinamiento_ML.md` (§8).
+Las que necesitan el modelo completo en joblib se omiten: ese archivo no se publica.
 """
 from __future__ import annotations
 

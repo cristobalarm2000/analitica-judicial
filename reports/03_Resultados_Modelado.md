@@ -1,4 +1,4 @@
-# Informe de Cierre — Afinamiento Supervisado, Calibración ante *Prior Shift* y Suite QA (`Avance Final ML`)
+# Informe de Cierre — Afinamiento Supervisado, Calibración ante *Prior Shift* y Suite QA
 
 **Proyecto:** Inteligencia Judicial y Eficiencia Procesal (PJUD Chile — Competencia Familia, C.A. de Valparaíso, 2015–2025)  
 **Equipo:** EMCR  
@@ -11,11 +11,11 @@
 
 Se ejecutó de punta a punta el plan de ingeniería causal, validación temporal expansiva con purga, afinamiento Bayesiano (`Optuna`, 250 *trials*) y calibración ante deriva interanual de prevalencia (`23,43%` en `2021–2023` $\rightarrow$ `18,37%` en `2024` $\rightarrow$ `12,44%` en `2025`), manteniendo el conjunto *Out-of-Time* **`Test 2024–2025`** ($n = 83.410$ audiencias; $52.442$ causas `ID_CAUSA_RIT`) estrictamente congelado hasta la evaluación ciega única de Fase 6.
 
-El **100% de la batería automatizada de pruebas (`14/14` tests en `pytest -v tests/test_ml_pipeline.py`)** y las **6 compuertas de calidad (`G1`–`G6`)** fueron aprobadas con amplio margen:
+El **100% de la batería automatizada de pruebas (`14/14` tests en `pytest -v tests/test_ml_pipeline.py`)** y las **6 compuertas de calidad (`G1`–`G6`)** fueron aprobadas con amplio margen en el estudio original (en este repositorio, 3 pruebas se omiten porque no se publica el modelo completo en `joblib`):
 
-| Compuerta | Métrica Auditada en `Test 2024–2025` | Umbral Exigido | Referencia Avance 3 (`8 vars`) | Resultado Final Auditado | Estado |
+| Compuerta | Métrica Auditada en `Test 2024–2025` | Umbral Exigido | Modelo inicial (`8 vars`) | Resultado Final Auditado | Estado |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| **G1 — Rúbrica 1-Var** | `Logística 1-Var (TRIBUNAL_CORTO)` `ROC-AUC` | `≥ 0,7100` | *No incluido* | **`0,7175`** (`PR-AUC = 0,3356`) | ✅ **APROBADO** |
+| **G1 — Baseline 1-Var** | `Logística 1-Var (TRIBUNAL_CORTO)` `ROC-AUC` | `≥ 0,7100` | *No incluido* | **`0,7175`** (`PR-AUC = 0,3356`) | ✅ **APROBADO** |
 | **G2 — Discriminación** | Modelo Final `Test ROC-AUC` | `≥ 0,8920` | `0,8605` | **`0,9055`** (`+0,0450`) | ✅ **APROBADO** |
 | **G3 — Clase Minoritaria** | Modelo Final `Test PR-AUC` (`Lift`) | `≥ 0,6000` (`≥ 3,85x`) | `0,4843` (`3,11x`) | **`0,6321`** (**`4,06x`**) | ✅ **APROBADO** |
 | **G4 — Calibración** | Modelo Final `Test Brier` / `Log-Loss` | `≤ 0,0885` / `≤ 0,2800` | `0,1065` / `0,3269` | **`0,0829`** / **`0,2648`** (`ECE = 0,0082`) | ✅ **APROBADO** |
@@ -56,7 +56,7 @@ El motor `build_dynamic_features(df)` en [`src/ml_core.py`](../src/ml_core.py) g
 
 | Configuración / Bloque Evaluado | CV PR-AUC | Pérdida en PR-AUC al Quitar | CV Log-Loss | Deterioro Log-Loss al Quitar | Decisión |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Referencia Estática Avance 3 (`Base 8 vars`)** | `0,5939` | — | `0,3927` | — | Línea base previa |
+| **Modelo inicial (`Base 8 vars`)** | `0,5939` | — | `0,3927` | — | Línea base previa |
 | **Modelo con Todos los Bloques (`Base + B1..B7`)** | **`0,6801`** | — | **`0,3646`** | — | Referencia completa |
 | Sin **`B6 — Cola Realizada (< T: Tribunal, Par y Celda 3-Vías)`** | `0,6055` | **`-0,0746`** | `0,3921` | **`+0,0275`** | **RETENER (Crítico)** |
 | Sin **`B3 — Historial Longitudinal Causa (< T)`** | `0,6655` | **`-0,0147`** | `0,3691` | **`+0,0045`** | **RETENER** |
@@ -101,14 +101,14 @@ El motor `build_dynamic_features(df)` en [`src/ml_core.py`](../src/ml_core.py) g
 
 ## 5. Evaluación Ciega Única en `Test 2024–2025` ($n = 83.410$, Prevalencia `15,59%`)
 
-### Tabla 3 (Tabla Maestra de Rúbrica Final): Comparación Integral en `Test 2024–2025`
+### Tabla 3 (Tabla Maestra): Comparación Integral en `Test 2024–2025`
 
 | Modelo Evaluado | Test ROC-AUC | Test PR-AUC (`Lift`) | Brier ↓ | Log-Loss ↓ | ECE ↓ | Acc (`@0,50`) | Prec (`@0,50`) | Rec (`@0,50`) | Prec (`@0,35`) | Rec (`@0,35`) | F1 (`@0,35`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **0. Dummy Basal (`0` vars)** | `0,5000` | `0,1559` (`1,00x`) | `0,1377` | `0,4515` | `0,1173` | `0,8441` | `0,0000` | `0,0000` | `0,0000` | `0,0000` | `0,0000` |
 | **1a. Logística 1-Var (`TRIBUNAL_CORTO`)** | `0,7175` | `0,3356` (`2,15x`) | `0,1218` | `0,3998` | `0,0890` | `0,8607` | `0,6321` | `0,2542` | `0,6321` | `0,2542` | `0,3625` |
 | **1b. Logística 1-Var (`TIPO_AUDIENCIA`)** | `0,6090` | `0,2251` (`1,44x`) | `0,1340` | `0,4324` | `0,0845` | `0,7930` | `0,3276` | `0,3118` | `0,3276` | `0,3118` | `0,3195` |
-| **2. XGBoost Base Avance 3 (`8 vars`)** | `0,8605` | `0,4843` (`3,11x`) | `0,1065` | `0,3269` | `0,0606` | `0,8460` | `0,5065` | `0,4799` | `0,4052` | `0,6752` | `0,5065` |
+| **2. XGBoost inicial (`8 vars`)** | `0,8605` | `0,4843` (`3,11x`) | `0,1065` | `0,3269` | `0,0606` | `0,8460` | `0,5065` | `0,4799` | `0,4052` | `0,6752` | `0,5065` |
 | **3. Regresión Logística Afinada** | `0,8982` | `0,6220` (`3,99x`) | `0,0859` | `0,2778` | `0,0278` | `0,8771` | `0,6313` | `0,5079` | `0,5422` | `0,6915` | `0,6078` |
 | **4. Random Forest Afinado** | `0,9015` | `0,6262` (`4,02x`) | `0,0846` | `0,2745` | `0,0295` | `0,8846` | `0,6708` | `0,5102` | `0,5384` | `0,6965` | `0,6073` |
 | **5. LightGBM Afinado** | `0,9043` | **`0,6347` (`4,07x`)** | `0,0836` | `0,2683` | `0,0233` | `0,8833` | `0,6618` | `0,5145` | `0,5511` | `0,6954` | `0,6149` |
@@ -125,7 +125,7 @@ El motor `build_dynamic_features(df)` en [`src/ml_core.py`](../src/ml_core.py) g
 - **Modelo Final `PR-AUC`:** `0,6321` · **IC 95%:** `[0,6230, 0,6422]`
 - **Modelo Final `Brier Score`:** `0,0829` · **IC 95%:** `[0,0816, 0,0842]`
 - **Modelo Final `Log-Loss`:** `0,2648` · **IC 95%:** `[0,2612, 0,2686]`
-- **Diferencia pareada vs. `XGBoost Avance 3 (8 vars)`:** **`+0,1478` PR-AUC** (`IC 95%: [+0,1404, +0,1558]`) y **`+0,0450` ROC-AUC** (`IC 95%: [+0,0426, +0,0472]`).
+- **Diferencia pareada vs. `XGBoost inicial (8 vars)`:** **`+0,1478` PR-AUC** (`IC 95%: [+0,1404, +0,1558]`) y **`+0,0450` ROC-AUC** (`IC 95%: [+0,0426, +0,0472]`).
 - **Diferencia pareada vs. `Logística 1-Var (TRIBUNAL_CORTO)`:** **`+0,2964` PR-AUC** (`IC 95%: [+0,2711, +0,2887]`) y **`+0,1880` ROC-AUC** (`IC 95%: [+0,1835, +0,1930]`).
 - **Diferencia pareada vs. `Regresión Logística Afinada`:** **`+0,0100` PR-AUC** (`IC 95%: [+0,0050, +0,0156]`, excluye el cero al 95%).
 

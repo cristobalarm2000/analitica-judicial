@@ -61,7 +61,6 @@ if PARQUET_RM.exists():
 # Barra Lateral: Filtros Interactivos del Dashboard
 # -----------------------------------------------------------------------------
 with st.sidebar:
-    st.image("https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Poder_Judicial_de_Chile_%28logo%29.svg/1200px-Poder_Judicial_de_Chile_%28logo%29.svg.png", width=130)
     st.title("Filtros Ejecutivos BI")
     region_bi_sel = st.selectbox(
         "🌎 Jurisdicción / Región:",

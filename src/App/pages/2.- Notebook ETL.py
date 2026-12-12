@@ -45,7 +45,6 @@ df = cargar_datos()
 # Barra Lateral
 # -----------------------------------------------------------------------------
 with st.sidebar:
-    st.image("https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Poder_Judicial_de_Chile_%28logo%29.svg/1200px-Poder_Judicial_de_Chile_%28logo%29.svg.png", width=140)
     st.title("Notebook ETL")
     st.caption("Origen: `01_ETL.ipynb`")
     st.caption("Materia: **Familia** (Corte 30 Valparaíso)")

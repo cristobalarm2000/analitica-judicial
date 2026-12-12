@@ -1,6 +1,5 @@
 """
 Exportador de Artefactos Portables para el Simulador LegalTech y Comparador Territorial (Fase 6).
-Cumple `08_Plan_Ejecucion_y_Pruebas_Afinamiento_ML.md`:
 - Usa `normalizar_tribunal` y `TRIBUNALES_GEO` (15 tribunales exactos sin duplicados).
 - Corrige el default de `MACRO_MATERIA` a `"Litigación Contenciosa"`.
 - Precalcula el último estado vigente de cola (< T) por tribunal y por par (tribunal, audiencia)

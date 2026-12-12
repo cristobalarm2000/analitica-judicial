@@ -120,7 +120,6 @@ def obtener_resumen_archivos_parquet():
 # 4. Barra Lateral (Sidebar)
 # -----------------------------------------------------------------------------
 with st.sidebar:
-    st.image("https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Poder_Judicial_de_Chile_%28logo%29.svg/1200px-Poder_Judicial_de_Chile_%28logo%29.svg.png", width=140)
     st.title("Configuración de Ingesta")
     st.markdown("---")
 

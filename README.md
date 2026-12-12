@@ -18,7 +18,7 @@ Evaluación sobre 2024–2025, años que el modelo no vio al entrenar:
 - **La congestión reciente del tribunal es lo que más pesa:** explica el 76% del impacto en las predicciones de Valparaíso.
 - **El sistema cambió después de 2020:** en Valparaíso, las esperas de más de 60 días pasaron de 1,5% en 2015 a 29% en 2022. Por eso el modelo se entrena solo con años recientes.
 
-El detalle está en el [informe de resultados](reports/08_Resultados_Afinamiento_Final_ML.md).
+El detalle está en el [informe de resultados](reports/03_Resultados_Modelado.md).
 
 ## Cómo ejecutarlo
 
@@ -37,7 +37,8 @@ pip install -r requirements.txt
 | App de análisis (Streamlit) | `streamlit run src/App/Inicio.py` | http://localhost:8501 |
 | App web LexPlazo (FastAPI) | `python -m uvicorn src.saas_app:app` | http://localhost:8000 |
 | Versión estática de LexPlazo | `python -m src.build_static_saas` | Carpeta `dist/` |
-| Pruebas | `python -m pytest` | |
+| Notebooks | `jupyter lab notebooks` | http://localhost:8888 |
+| Pruebas | `python -m pytest` | 3 se omiten: requieren el modelo completo, no incluido |
 
 Los datos simulados ya vienen incluidos. Para regenerarlos: `python -m src.generar_datos_simulados`.
 
@@ -61,6 +62,8 @@ Los datos simulados ya vienen incluidos. Para regenerarlos: `python -m src.gener
 │   ├── Api_Caller/      Cliente de la API del PJUD
 │   ├── ml_core.py       Variables, validación temporal y calibración
 │   ├── avance3_pipeline.py, rm_pipeline.py   Entrenamiento por región
+│   ├── export_portable_avance3.py   Exporta los modelos que usan las apps
+│   ├── build_static_saas.py   Genera la versión estática
 │   └── generar_datos_simulados.py
 └── tests/               Pruebas del modelo y de privacidad
 ```

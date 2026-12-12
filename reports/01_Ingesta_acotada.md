@@ -231,4 +231,4 @@ La auditoría de este Parquet entrega insumos inmediatos para el Análisis Explo
 El pipeline de ingesta acotada se encuentra finalizado y verificado:
 - **Datos Listos para Consumo:** El archivo `audiencias_realizadas_competencia_detalle.parquet` se encuentra depositado y validado en [`data/raw/parquet/`](../data/raw/parquet).
 - **Interfaz Interactiva:** La aplicación Streamlit en [`src/App/`](../src/App) refleja en tiempo real las métricas y gráficos del fuero de Familia (2015-2025).
-- **Próxima Fase:** Construcción del notebook integral de análisis exploratorio ([`notebooks/01_EDA_Audiencias_Realizadas.ipynb`](../notebooks)) para modelar la duración, tiempos de espera y el impacto de la virtualidad procesal.
+- **Próxima Fase:** Construcción del notebook integral de análisis exploratorio ([`notebooks/02_EDA.ipynb`](../notebooks/02_EDA.ipynb)) para modelar la duración, tiempos de espera y el impacto de la virtualidad procesal.

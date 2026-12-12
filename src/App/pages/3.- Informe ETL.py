@@ -44,7 +44,6 @@ df = cargar_datos_informe()
 # Barra Lateral Informativa
 # -----------------------------------------------------------------------------
 with st.sidebar:
-    st.image("https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Poder_Judicial_de_Chile_%28logo%29.svg/1200px-Poder_Judicial_de_Chile_%28logo%29.svg.png", width=130)
     st.title("Informe de Auditoría ETL")
     st.caption("Jurisdicción: **Valparaíso** (Materia Familia)")
     st.caption("Serie Temporal: **2015 – 2025** (11 períodos)")

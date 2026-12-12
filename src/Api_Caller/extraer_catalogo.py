@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Extrae el catálogo de cortes y tribunales del PDF 'Documento de Uso de APIs' (PJUD, 20/04/2021).
-Uso: python extraer_catalogo.py usoapis.pdf [carpeta_salida]
+Uso: python extraer_catalogo.py <manual_api_pjud.pdf> [carpeta_salida]
 Requiere poppler (pdftotext)."""
 import subprocess, re, csv, sys, collections, pathlib
 

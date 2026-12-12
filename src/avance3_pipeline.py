@@ -1,7 +1,7 @@
 """
-Pipeline Maestro de Afinamiento Supervisado, Calibración ante Prior-Shift y Auditoría XAI — Avance 3 / Entrega Final
-Cumple íntegramente `08_Plan_Ejecucion_y_Pruebas_Afinamiento_ML.md`:
-- Fase 0: Baselines obligatorios de 1 característica (`TRIBUNAL_CORTO` y `TIPO_AUDIENCIA`), normalización canónica.
+Pipeline Maestro de Afinamiento Supervisado, Calibración ante Prior-Shift y Auditoría XAI
+Etapas:
+- Fase 0: Baselines de 1 característica (`TRIBUNAL_CORTO` y `TIPO_AUDIENCIA`), normalización canónica.
 - Fase 1: Purged Expanding-Window CV (3 folds en 2021-2023 con purga >= 60 días hábiles L-S).
 - Fase 2: Ingeniería de atributos causales (< T, bloques B1..B7), ablación Leave-One-Block-Out (LOBO) y Permutation Importance.
 - Fase 3: Preprocesamiento diferenciado por familia + búsqueda bayesiana en Optuna (50 trials por modelo) con `lambda_decay`.

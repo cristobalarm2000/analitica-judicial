@@ -1,8 +1,7 @@
 """
 Página 6 · Modelado Supervisado Afinado, Calibración Prior-Shift, Explicabilidad (XAI) y Comparador Territorial
 
-Alineado 100% con `08_Plan_Ejecucion_y_Pruebas_Afinamiento_ML.md` y la Rúbrica Final (`Presentacion_TCdD.pdf`):
-- Incluye Baselines obligatorios de 1 característica (`TRIBUNAL_CORTO` y `TIPO_AUDIENCIA`), LightGBM, CatBoost, Random Forest,
+- Incluye Baselines de 1 característica (`TRIBUNAL_CORTO` y `TIPO_AUDIENCIA`), LightGBM, CatBoost, Random Forest,
   Regresión Logística con Splines e Interacción, y el Modelo Final Calibrado ante Prior-Shift (`< T`).
 - Esquema Purged Expanding-Window CV (purga >= 60 días hábiles L–S) y Bootstrap agrupado por `ID_CAUSA_RIT` (B = 1.000).
 - Auditoría interanual `2024` vs `2025`, auditoría territorial por los 15 tribunales y XAI agrupado en 4 pilares de negocio.
@@ -120,10 +119,8 @@ REGION_CFG = {
     },
 }
 
-PPTX_PATH = BASE_DIR / "reports" / "Presentacion_Avance_3_EquipoEMCR.pptx"
 NB_PATH = BASE_DIR / "notebooks" / "03_Modelado_y_XAI.ipynb"
-MD_REPORT_PATH = BASE_DIR / "reports" / "08_Resultados_Afinamiento_Final_ML.md"
-MD_FALLBACK_PATH = BASE_DIR / "reports" / "06_Avance_3_Modelado_y_XAI_Justificacion.md"
+MD_REPORT_PATH = BASE_DIR / "reports" / "03_Resultados_Modelado.md"
 GITHUB_URL = "https://github.com/cristobalarm2000/analitica-judicial"
 
 
@@ -431,18 +428,8 @@ motor_vivo = cargar_motor_portable(
 # Barra Lateral: Descarga Directa de Entregables (Cacheada)
 # -----------------------------------------------------------------------------
 with st.sidebar:
-    st.markdown("### 📦 Entregables Oficiales")
-    st.caption("Descarga directa de artefactos auditados:")
-
-    pptx_bytes = cargar_bytes_entregable(str(PPTX_PATH))
-    if pptx_bytes is not None:
-        st.download_button(
-            label="📊 Descargar Presentación (.pptx)",
-            data=pptx_bytes,
-            file_name="Presentacion_Avance_3_EquipoEMCR.pptx",
-            mime="application/vnd.openxmlformats-officedocument.presentationml.presentation",
-            **ANCHO,
-        )
+    st.markdown("### 📦 Descargas")
+    st.caption("Notebook e informe del modelo:")
 
     nb_bytes = cargar_bytes_entregable(str(NB_PATH))
     if nb_bytes is not None:
@@ -454,7 +441,7 @@ with st.sidebar:
             **ANCHO,
         )
 
-    md_target = MD_REPORT_PATH if MD_REPORT_PATH.exists() else MD_FALLBACK_PATH
+    md_target = MD_REPORT_PATH
     md_bytes = cargar_bytes_entregable(str(md_target), md_target.stat().st_mtime if md_target.exists() else 0.0)
     if md_bytes is not None:
         st.download_button(
@@ -801,7 +788,7 @@ seccion = st.radio("Navegación Módulo ML", SECCIONES, horizontal=True, label_v
 st.divider()
 
 # =============================================================================
-# SECCIÓN 0: PRESENTACIÓN FINAL EJECUTIVA (RÚBRICA §4.A Y §4.B EN 1 VISTA)
+# SECCIÓN 0: RESUMEN EJECUTIVO
 # =============================================================================
 if seccion == SECCIONES[0]:
     win_te = resumen["test_results"]["XGBoost"]
@@ -819,15 +806,15 @@ if seccion == SECCIONES[0]:
             f"${n_cases_te:,}$ causas RIT; prevalencia positiva `{resumen['test_prev']*100:.2f}%`, exactamente los mismos registros para todos los modelos)."
         )
     with top_gh_col:
-        st.markdown("##### 📦 Respaldo Oficial")
+        st.markdown("##### 📦 Código fuente")
         st.link_button("🔗 Ver Repositorio GitHub", GITHUB_URL, **ANCHO)
-        st.caption(f"Pytest QA: 14/14 ✅ · τ* = {TAU_STAR:.2f}")
+        st.caption(f"Umbral de alerta τ* = {TAU_STAR:.2f}")
 
     st.markdown(f"#### A · Métricas Finales vs. Soluciones Base (`Test Out-of-Time 2024–2025`, $n = {resumen['test_rows']:,}$)")
     exec_rows_spec = [
         ("Dummy Basal", "0a. Dummy Basal (Clase Mayoritaria · Todo=0)"),
         ("Dummy Invertido (Clase Minoritaria)", "0b. Dummy Invertido (Clase Minoritaria Y=1 · Todo=1)"),
-        ("Logística 1-Var (TRIBUNAL_CORTO)", "1a. Logística 1-Var: TRIBUNAL_CORTO (Baseline Rúbrica §4.A)"),
+        ("Logística 1-Var (TRIBUNAL_CORTO)", "1a. Logística 1-Var: TRIBUNAL_CORTO (Baseline Territorial)"),
         ("Logística 1-Var (TIPO_AUDIENCIA)", "1b. Logística 1-Var: TIPO_AUDIENCIA (Baseline Procesal)"),
         ("Regresión Logística", "2. Regresión Logística Completa Afinada (37 vars)"),
         ("XGBoost", "3. Modelo Final Calibrado (XGBoost+RF + Prior-Shift) 🏆"),
@@ -870,7 +857,7 @@ if seccion == SECCIONES[0]:
     render_simulador_en_vivo(motor_vivo, TAU_STAR, TAU_VERDE, region_cfg=rcfg, key_prefix=f"exec_sim_{rcfg['code']}", compact=True)
 
     st.warning(
-        "**⚠️ Condiciones y Limitaciones de Uso Relevantes (Rúbrica §4.B):**\n"
+        "**⚠️ Condiciones y Limitaciones de Uso Relevantes:**\n"
         f"1. **Cobertura Territorial ({rcfg['short']}):** Entrenado y calibrado con audiencias de los **15 tribunales de Familia de `{rcfg['jurisdiccion']}`** (`2021–2025`); cada jurisdicción requiere su propio ajuste regional (Valparaíso MVP como referencia principal y RM como módulo de escalabilidad).\n"
         "2. **Sesgo de Supervivencia y Variables Exógenas Latentes:** La API PJUD registra audiencias efectivamente **realizadas** y no incluye diligencias externas posteriores al agendamiento (peritajes externos **SML/DAM**, dificultad de **notificación por receptor judicial** o suspensiones de común acuerdo).\n"
         "3. **Apoyo Decisional, no Causalidad:** La probabilidad y descomposición **TreeSHAP** miden asociación estadística en `T = FECHA_PROGRAMACION` para respaldar *Smart Pricing* y cautelares tempranas, sin sustituir el criterio jurídico del abogado."
@@ -950,9 +937,9 @@ elif seccion == SECCIONES[2]:
     orden_tabla_test = [
         ("Dummy Basal", "0a. Dummy Basal (Clase Mayoritaria · Todo=0)"),
         ("Dummy Invertido (Clase Minoritaria)", "0b. Dummy Invertido (Clase Minoritaria Y=1 · Todo=1)"),
-        ("Logística 1-Var (TRIBUNAL_CORTO)", "1a. Logística 1-Var: TRIBUNAL_CORTO (Baseline Rúbrica)"),
+        ("Logística 1-Var (TRIBUNAL_CORTO)", "1a. Logística 1-Var: TRIBUNAL_CORTO (Baseline Territorial)"),
         ("Logística 1-Var (TIPO_AUDIENCIA)", "1b. Logística 1-Var: TIPO_AUDIENCIA (Baseline Procesal)"),
-        ("XGBoost Avance 3 (8 vars)", "2. XGBoost Base Avance 3 (8 variables estáticas)"),
+        ("XGBoost Avance 3 (8 vars)", "2. XGBoost Inicial (8 variables estáticas)"),
         ("Regresión Logística", "3. Regresión Logística Afinada (Splines + Interacción)"),
         ("Random Forest", "4. Random Forest Afinado (Optuna)"),
         ("LightGBM", "5. LightGBM Afinado (Categóricas Nativas)"),
@@ -980,13 +967,13 @@ elif seccion == SECCIONES[2]:
                 f"F1 (@τ*={TAU_STAR:.2f})": round(d_te.get("test_f1_opt", d_te["test_f1_35"]), 4),
             })
     st.markdown(
-        f"**Tabla 2 (Rúbrica Final): Evaluación Ciega Única en `Test 2024–2025` ($n = {resumen['test_rows']:,}$, "
-        f"Prevalencia = `{resumen['test_prev']*100:.2f}%`, incluyendo Baselines Univariados obligatorios)**"
+        f"**Tabla 2: Evaluación Ciega Única en `Test 2024–2025` ($n = {resumen['test_rows']:,}$, "
+        f"Prevalencia = `{resumen['test_prev']*100:.2f}%`, incluyendo Baselines Univariados)**"
     )
     st.dataframe(pd.DataFrame(test_rows).set_index("Modelo Evaluado"), **ANCHO)
 
     st.info(
-        "📌 **Lectura frente al Baseline de 1 Característica (Rúbrica Presentación Final, Sección 4.A):** "
+        "📌 **Lectura frente al Baseline de 1 Característica:** "
         f"Una Regresión Logística que usa solo `TRIBUNAL_CORTO` alcanza `ROC-AUC = {resumen['logreg_1var_tribunal']['test_roc_auc']:.4f}` "
         f"y detecta apenas el `{resumen['logreg_1var_tribunal']['test_rec_50']*100:.1f}%` de las demoras severas (y con solo `TIPO_AUDIENCIA` "
         f"obtiene `ROC-AUC = {resumen['logreg_1var_audiencia']['test_roc_auc']:.4f}`), porque dentro de un mismo juzgado una audiencia `INMEDIATA` y una "
@@ -1037,8 +1024,8 @@ elif seccion == SECCIONES[3]:
             f"**🎲 Bootstrap Agrupado por Causa `ID_CAUSA_RIT` ($B = {bs['B']}$ réplicas sobre {bs.get('n_unique_cases_test', 52442):,} causas):**\n"
             f"- **Modelo Final PR-AUC:** `{bs['XGBoost_AP_point']:.4f}` · IC 95%: `[{bs['XGBoost_AP_ci95'][0]:.4f}, {bs['XGBoost_AP_ci95'][1]:.4f}]`\n"
             f"- **Modelo Final ROC-AUC IC 95%:** `[{bs['XGBoost_ROCAUC_ci95'][0]:.4f}, {bs['XGBoost_ROCAUC_ci95'][1]:.4f}]` · **Brier IC 95%:** `[{bs['XGBoost_Brier_ci95'][0]:.4f}, {bs['XGBoost_Brier_ci95'][1]:.4f}]`\n"
-            f"- **Ganancia vs. Avance 3 Inicial (8 vars):** `+{diff_av3['delta_pr_auc_point']:.4f}` PR-AUC (`IC 95%: [+{diff_av3['delta_pr_auc_ci95'][0]:.4f}, +{diff_av3['delta_pr_auc_ci95'][1]:.4f}]`)\n"
-            f"- **Ganancia vs. Logística 1-Var (Rúbrica):** `+{diff_1v['delta_pr_auc_point']:.4f}` PR-AUC (`IC 95%: [+{diff_1v['delta_pr_auc_ci95'][0]:.4f}, +{diff_1v['delta_pr_auc_ci95'][1]:.4f}]`)"
+            f"- **Ganancia vs. Modelo Inicial (8 vars):** `+{diff_av3['delta_pr_auc_point']:.4f}` PR-AUC (`IC 95%: [+{diff_av3['delta_pr_auc_ci95'][0]:.4f}, +{diff_av3['delta_pr_auc_ci95'][1]:.4f}]`)\n"
+            f"- **Ganancia vs. Logística 1-Var:** `+{diff_1v['delta_pr_auc_point']:.4f}` PR-AUC (`IC 95%: [+{diff_1v['delta_pr_auc_ci95'][0]:.4f}, +{diff_1v['delta_pr_auc_ci95'][1]:.4f}]`)"
         )
 
     if motor_vivo is not None and "calibration_test_2425" in motor_vivo["meta"]:
@@ -1119,7 +1106,7 @@ elif seccion == SECCIONES[3]:
 elif seccion == SECCIONES[4]:
     st.markdown("#### 🔍 Explicabilidad XAI (`TreeSHAP` sobre $n = 5.000$ de Test): 4 Pilares de Negocio y Casos Reales")
     st.caption(
-        "Nota Metodológica (Taller 6): SHAP descompone aditivamente el pronóstico del modelo en escala log-odds desde el valor base E[f(X)]. "
+        "Nota metodológica: SHAP descompone aditivamente el pronóstico del modelo en escala log-odds desde el valor base E[f(X)]. "
         "Explica cómo pondera la evidencia el modelo y NO constituye prueba de causalidad intervencional."
     )
 

@@ -1,6 +1,6 @@
 """
 Núcleo de Ingeniería de Atributos Causales (< T), Validación Temporal con Purga y Calibración Probabilística.
-Cumple estrictamente el contrato de `08_Plan_Ejecucion_y_Pruebas_Afinamiento_ML.md`:
+Garantías:
 - Instante de decisión: T = FECHA_PROGRAMACION (100% libre de fuga de futuro).
 - Invarianza bit-a-bit ante perturbaciones en eventos >= T_0 (`test_future_perturbation_invariance`).
 - Purged Expanding-Window CV (3 folds con brecha >= 60 días hábiles L-S).
