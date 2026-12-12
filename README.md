@@ -25,8 +25,8 @@ El detalle está en el [informe de resultados](reports/08_Resultados_Afinamiento
 Requiere Python 3.11 o superior.
 
 ```bash
-git clone https://github.com/cristobalarm2000/lexplazo-analitica-judicial.git
-cd lexplazo-analitica-judicial
+git clone https://github.com/cristobalarm2000/analitica-judicial.git
+cd analitica-judicial
 python -m venv .venv
 .venv\Scripts\activate          # En Linux o macOS: source .venv/bin/activate
 pip install -r requirements.txt

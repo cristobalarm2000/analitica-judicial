@@ -124,7 +124,7 @@ PPTX_PATH = BASE_DIR / "reports" / "Presentacion_Avance_3_EquipoEMCR.pptx"
 NB_PATH = BASE_DIR / "notebooks" / "03_Modelado_y_XAI.ipynb"
 MD_REPORT_PATH = BASE_DIR / "reports" / "08_Resultados_Afinamiento_Final_ML.md"
 MD_FALLBACK_PATH = BASE_DIR / "reports" / "06_Avance_3_Modelado_y_XAI_Justificacion.md"
-GITHUB_URL = "https://github.com/cristobalarm2000/lexplazo-analitica-judicial"
+GITHUB_URL = "https://github.com/cristobalarm2000/analitica-judicial"
 
 
 @st.cache_data(show_spinner=False)
