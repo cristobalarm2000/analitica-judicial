@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+.venv/
+.env
+dist/
+catboost_info/
+*.joblib
+
+# Descargas reales desde la API del PJUD: nunca se versionan
+data/raw/05_muestras/

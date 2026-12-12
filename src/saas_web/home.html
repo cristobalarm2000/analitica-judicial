@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LexPlazo · Inteligencia de Plazos Judiciales en Familia</title>
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+  <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #6366F1;
+      --primary-hover: #4F46E5;
+      --secondary: #20970B;
+      --neutral: #9C9C9C;
+      --bg: #FAFAFA;
+      --surface: #FFFFFF;
+      --text-primary: #0A0A0A;
+      --text-secondary: #6B6B6B;
+      --border: #E8E8EC;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --error: #EF4444;
+      --font-display: "General Sans", "Segoe UI", system-ui, sans-serif;
+      --font-body: "DM Sans", "Segoe UI", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      font-weight: 400;
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--text-primary);
+      background-color: var(--bg);
+      background-image: radial-gradient(#E8E8EC 1px, transparent 1px);
+      background-size: 24px 24px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: 56px;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1280px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.03em;
+      justify-self: start;
+    }
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-weight: 400;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .nav-center {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      justify-self: center;
+    }
+    .nav-link {
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 6px;
+      white-space: nowrap;
+      transition: background 150ms ease, color 150ms ease;
+    }
+    .nav-link:hover {
+      background: #F4F4F6;
+      color: var(--text-primary);
+    }
+    .nav-link.active {
+      color: var(--primary);
+      font-weight: 700;
+      background: rgba(99, 102, 241, 0.08);
+    }
+
+    .nav-right {
+      justify-self: end;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-ghost {
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: border-color 150ms ease, color 150ms ease, transform 150ms ease;
+    }
+    .btn-ghost:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 64px 24px 80px;
+    }
+
+    /* Hero Editorial */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .overline {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-weight: 400;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+    }
+    .hero-title {
+      font-size: 56px;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      margin-bottom: 20px;
+    }
+    .hero-desc {
+      margin: 0 0 32px;
+      font-size: 16px;
+      color: var(--text-secondary);
+      max-width: 580px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 44px;
+      padding: 12px 24px;
+      border-radius: 6px;
+      background: var(--primary);
+      color: #FAFAFA;
+      text-decoration: none;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 14px;
+      border: none;
+      cursor: pointer;
+      transition: background 180ms ease, box-shadow 180ms ease, transform 150ms ease;
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      padding: 12px 20px;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+    }
+    .btn-secondary:hover {
+      background: var(--surface);
+      border-color: #D2D2DA;
+      transform: translateY(-1px);
+    }
+
+    /* Gallery Frame Summary Card */
+    .frame-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: box-shadow 200ms ease, transform 200ms ease;
+    }
+    .frame-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+    }
+    .frame-card-head {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .frame-card-title {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 9999px;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: var(--success);
+    }
+
+    .spec-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      gap: 16px;
+      transition: background 150ms ease;
+    }
+    .spec-row:last-child { border-bottom: none; }
+    .spec-row:hover { background: #FAFAFC; }
+    .spec-k { font-size: 13px; color: var(--text-secondary); }
+    .spec-v { font-family: var(--font-mono); font-size: 13px; color: var(--text-primary); text-align: right; }
+
+    /* Sections */
+    .section-block {
+      margin-top: 64px;
+    }
+    .section-head {
+      margin-bottom: 24px;
+    }
+    .section-title {
+      font-size: 32px;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 8px;
+    }
+    .section-sub {
+      margin: 0;
+      font-size: 15px;
+      color: var(--text-secondary);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      overflow: hidden;
+      transition: box-shadow 200ms ease, transform 200ms ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+    }
+    .card-index {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--neutral);
+      margin-bottom: 12px;
+      display: block;
+    }
+    .card h3 {
+      font-size: 20px;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .dot-baja { width: 8px; height: 8px; border-radius: 9999px; background: var(--success); }
+    .dot-media { width: 8px; height: 8px; border-radius: 9999px; background: var(--warning); }
+    .dot-alta { width: 8px; height: 8px; border-radius: 9999px; background: var(--error); }
+    .chip-baja { color: #065F46; background: rgba(16, 185, 129, 0.10); border-color: rgba(16, 185, 129, 0.25); }
+    .chip-media { color: #92400E; background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.30); }
+    .chip-alta { color: #991B1B; background: rgba(239, 68, 68, 0.10); border-color: rgba(239, 68, 68, 0.25); }
+
+    .mono-range {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+
+    .footer {
+      margin-top: 80px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--neutral);
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 32px; }
+      .hero-title { font-size: 40px; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .topbar-inner { grid-template-columns: auto 1fr auto; gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div style="background:#0A0A0A;color:#FAFAFA;text-align:center;font-size:13px;padding:8px 16px;">Demostración con datos simulados. Las predicciones usan modelos entrenados con datos públicos del PJUD.</div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/home" class="brand">
+        <span>LexPlazo</span>
+        <span class="brand-tag">Familia · PJUD</span>
+      </a>
+      <nav class="nav-center" aria-label="Navegación principal">
+        <a href="/home" class="nav-link active">Inicio</a>
+        <a href="/bi" class="nav-link">BI Operativa</a>
+        <a href="/bsc" class="nav-link">Balanced Scorecard</a>
+        <a href="/prediccion" class="nav-link">Predicción</a>
+        <a href="/modelo-etica" class="nav-link">Modelo y Ética</a>
+      </nav>
+      <div class="nav-right">
+        <a href="/prediccion" class="btn-ghost">Abrir Predictor →</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-grid">
+      <div>
+        <span class="overline">Asistente de Agendamiento Judicial</span>
+        <h1 class="hero-title">Anticipa el tiempo de espera antes de pedir audiencia</h1>
+        <p class="hero-desc">
+          Evalúa en segundos si tu solicitud en Tribunales de Familia caerá en
+          <strong>Demora Baja</strong>, <strong>Demora Media</strong> o <strong>Demora Alta</strong>
+          (&gt; 60 días hábiles, más del doble del SLA legal de la Ley N° 19.968),
+          integrando la carga real reciente de cada juzgado.
+        </p>
+        <div class="hero-actions">
+          <a href="/prediccion" class="btn-primary">Ir a Predicción →</a>
+          <a href="#escala" class="btn-secondary">Ver criterios de alerta</a>
+        </div>
+      </div>
+
+      <aside class="frame-card" aria-label="Resumen operativo del servicio">
+        <div class="frame-card-head">
+          <span class="frame-card-title">Especificaciones del Motor</span>
+          <span class="live-pill"><span class="live-dot"></span>Modelo Activo</span>
+        </div>
+        <ul class="spec-list">
+          <li class="spec-row">
+            <span class="spec-k">Jurisdicciones activas</span>
+            <span class="spec-v">Valparaíso + RM (30 juzgados)</span>
+          </li>
+          <li class="spec-row">
+            <span class="spec-k">Base histórica auditada</span>
+            <span class="spec-v">996.758 audiencias PJUD</span>
+          </li>
+          <li class="spec-row">
+            <span class="spec-k">Referencia legal SLA</span>
+            <span class="spec-v">30 días hábiles · Ley 19.968</span>
+          </li>
+          <li class="spec-row">
+            <span class="spec-k">Instante de consulta</span>
+            <span class="spec-v">Al ingresar solicitud en tribunal</span>
+          </li>
+        </ul>
+      </aside>
+    </section>
+
+    <section class="section-block">
+      <div class="section-head">
+        <h2 class="section-title">Decisiones jurídicas respaldadas por evidencia</h2>
+        <p class="section-sub">Diseñado para la práctica diaria en derecho de familia, sin tecnicismos.</p>
+      </div>
+
+      <div class="grid-3">
+        <article class="card">
+          <span class="card-index">01 / HONORARIOS</span>
+          <h3>Smart Pricing y Hitos</h3>
+          <p>
+            Evita tarifas planas rígidas en juicios que tardarán meses. Ajusta presupuestos por etapa
+            procesal cuando el tribunal muestra congestión elevada.
+          </p>
+        </article>
+        <article class="card">
+          <span class="card-index">02 / PROTECCIÓN</span>
+          <h3>Cautelares Oportunas</h3>
+          <p>
+            Activa alimentos provisorios o cuidado personal desde el primer escrito si la estimación
+            anticipa una espera superior al estándar legal.
+          </p>
+        </article>
+        <article class="card">
+          <span class="card-index">03 / CLARIDAD</span>
+          <h3>Transparencia con el Cliente</h3>
+          <p>
+            Entrega una ventana realista de días hábiles, porcentaje de riesgo y la explicación
+            concreta de qué factores del juzgado explican esa demora.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="escala" class="section-block">
+      <div class="section-head">
+        <h2 class="section-title">Escala de Clasificación Operativa</h2>
+        <p class="section-sub">Umbrales calibrados directamente sobre el riesgo de esperar más de 60 días hábiles.</p>
+      </div>
+
+      <div class="grid-3">
+        <article class="card">
+          <span class="status-chip chip-baja"><span class="dot-baja"></span>Demora Baja</span>
+          <div><span class="mono-range">Riesgo &lt; 20%</span></div>
+          <h3>Tramitación Ágil</h3>
+          <p>
+            Baja probabilidad de congestión severa. Escenario compatible con tarifa estándar,
+            tramitación ordinaria y preparación temprana de minuta de sala.
+          </p>
+        </article>
+        <article class="card">
+          <span class="status-chip chip-media"><span class="dot-media"></span>Demora Media</span>
+          <div><span class="mono-range">Riesgo 20% – 35%*</span></div>
+          <h3>Alerta Preventiva</h3>
+          <p>
+            Zona intermedia con probabilidad relevante de superar el plazo ordinario de 30 días.
+            Conviene pactar holguras y monitorear la agenda del juzgado.
+          </p>
+        </article>
+        <article class="card">
+          <span class="status-chip chip-alta"><span class="dot-alta"></span>Demora Alta</span>
+          <div><span class="mono-range">Riesgo ≥ 35%*</span></div>
+          <h3>Congestión Severa</h3>
+          <p>
+            Alta probabilidad de superar 60 días hábiles (&gt; 2× el SLA legal). Se recomienda
+            cobro por hitos y solicitud inmediata de medidas provisorias.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <div class="section-head">
+        <h2 class="section-title">De la BI Operativa al Rendimiento Estratégico (EPM)</h2>
+        <p class="section-sub">
+          Mientras la BI operativa describe qué ocurrió en los tribunales, la capa EPM vincula cada predicción con
+          las metas del estudio mediante Balanced Scorecard, OKRs y control ético.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <article class="card">
+          <span class="card-index">MÓDULO 01 / BI OPERATIVA</span>
+          <h3>Diagnóstico Histórico</h3>
+          <p>
+            Tendencias anuales, benchmark de 30 juzgados, saturación por bloque horario y adopción telemática.
+            <br /><a href="/bi" style="color:var(--primary);font-weight:700;text-decoration:none;display:inline-block;margin-top:10px;">Explorar BI Operativa →</a>
+          </p>
+        </article>
+        <article class="card">
+          <span class="card-index">MÓDULO 02 / EPM &amp; BSC</span>
+          <h3>Balanced Scorecard &amp; OKRs</h3>
+          <p>
+            4 perspectivas de Kaplan y Norton, 9 KPIs SMART (Leading vs Lagging), mapa causa–efecto y metas vivas.
+            <br /><a href="/bsc" style="color:var(--primary);font-weight:700;text-decoration:none;display:inline-block;margin-top:10px;">Ver Balanced Scorecard →</a>
+          </p>
+        </article>
+        <article class="card">
+          <span class="card-index">MÓDULO 03 / AUDITORÍA &amp; ÉTICA</span>
+          <h3>Modelo Predictivo y Gobernanza</h3>
+          <p>
+            Validación Out-of-Time, contraste contra Dummies, TreeSHAP global, arquitectura Lake/Parquet y ética en BI.
+            <br /><a href="/modelo-etica" style="color:var(--primary);font-weight:700;text-decoration:none;display:inline-block;margin-top:10px;">Revisar Modelo y Ética →</a>
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>* Umbral de corte calibrado por jurisdicción: 35% en Región de Valparaíso y 44% en Región Metropolitana.</span>
+      <span>LexPlazo · Equipo EMCR · Datos Públicos PJUD Chile</span>
+    </footer>
+  </main>
+</body>
+</html>
